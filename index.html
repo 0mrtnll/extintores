@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extintor Control - Manutenção de Extintores</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo">🧯</span>
+      <span class="nav-title">Extintor Control</span>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="#" class="nav-link active" data-page="dashboard">Dashboard</a></li>
+      <li><a href="#" class="nav-link" data-page="extintores">Extintores</a></li>
+      <li><a href="#" class="nav-link" data-page="manutencoes">Manutenções</a></li>
+      <li><a href="#" class="nav-link" data-page="tipos">Tipos de Manutenção</a></li>
+      <li><a href="#" class="nav-link" data-page="relatorios">Relatórios</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <h1>📊 Dashboard</h1>
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <div class="stat-number" id="statOk">0</div>
+          <div class="stat-label">Em dia</div>
+        </div>
+        <div class="stat-card stat-warn">
+          <div class="stat-number" id="statWarn">0</div>
+          <div class="stat-label">A vencer (≤30d)</div>
+        </div>
+        <div class="stat-card stat-danger">
+          <div class="stat-number" id="statDanger">0</div>
+          <div class="stat-label">Vencidos</div>
+        </div>
+        <div class="stat-card stat-total">
+          <div class="stat-number" id="statTotal">0</div>
+          <div class="stat-label">Total Extintores</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚠️ Manutenções Próximas do Vencimento</h2>
+        <div class="table-wrapper">
+          <table id="tableVencimentos">
+            <thead>
+              <tr>
+                <th>Extintor</th>
+                <th>Empresa</th>
+                <th>Manutenção</th>
+                <th>Vence em</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="empty-msg" id="emptyVencimentos">Nenhuma manutenção próxima do vencimento 👍</p>
+      </div>
+    </section>
+
+    <!-- EXTINTORES -->
+    <section class="page" id="page-extintores">
+      <div class="page-header">
+        <h1>🧯 Extintores</h1>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="btnAtualizarExtintores">🔄 Atualizar</button>
+          <button class="btn btn-primary" id="btnNovoExtintor">+ Novo Extintor</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input type="text" class="filter-input" id="filterExtintor" placeholder="🔍 Buscar por código, empresa ou local...">
+        <select class="filter-input" id="filterTipo">
+          <option value="">Todos os tipos</option>
+          <option value="AP">Água Pressurizada (AP)</option>
+          <option value="CO2">CO₂</option>
+          <option value="PQ">Pó Químico (PQ)</option>
+          <option value="AG">Água</option>
+          <option value="FM">Formador de Filme</option>
+        </select>
+        <select class="filter-input" id="filterStatus">
+          <option value="">Todos os status</option>
+          <option value="ok">✅ Em dia</option>
+          <option value="warn">🟡 A vencer</option>
+          <option value="danger">🔴 Vencido</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="tableExtintores">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Empresa (CNPJ)</th>
+              <th>Tipo</th>
+              <th>Cap.</th>
+              <th>Local</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty-msg" id="emptyExtintores">Nenhum extintor cadastrado. Clique em "Novo Extintor" para começar.</p>
+    </section>
+
+    <!-- REGISTRAR MANUTENÇÃO -->
+    <section class="page" id="page-manutencoes">
+      <h1>🔧 Registrar Manutenção</h1>
+
+      <div class="card">
+        <form id="formManutencao">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="manutExtintor">Extintor *</label>
+              <select id="manutExtintor" required>
+                <option value="">Selecione o extintor...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="manutTipo">Tipo de Manutenção *</label>
+              <select id="manutTipo" required>
+                <option value="">Selecione o tipo...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="manutData">Data Realizada *</label>
+              <input type="date" id="manutData" required>
+            </div>
+            <div class="form-group">
+              <label for="manutValidade">Validade (meses)</label>
+              <input type="number" id="manutValidade" min="1" placeholder="Preenchido automaticamente">
+            </div>
+            <div class="form-group">
+              <label for="manutVencimento">Data de Vencimento</label>
+              <input type="date" id="manutVencimento" readonly>
+            </div>
+            <div class="form-group">
+              <label for="manutObs">Observações</label>
+              <input type="text" id="manutObs" placeholder="Notas opcionais...">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Registrar Manutenção</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>📋 Histórico de Manutenções</h2>
+        <div class="table-wrapper">
+          <table id="tableManutencoes">
+            <thead>
+              <tr>
+                <th>Extintor</th>
+                <th>Tipo</th>
+                <th>Data</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+                <th>Obs</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="empty-msg" id="emptyManutencoes">Nenhuma manutenção registrada ainda.</p>
+      </div>
+    </section>
+
+    <!-- TIPOS DE MANUTENÇÃO -->
+    <section class="page" id="page-tipos">
+      <div class="page-header">
+        <h1>⚙️ Tipos de Manutenção</h1>
+        <button class="btn btn-primary" id="btnNovoTipo">+ Novo Tipo</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="tableTipos">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Validade Padrão (meses)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty-msg" id="emptyTipos">Nenhum tipo cadastrado.</p>
+    </section>
+
+    <!-- RELATÓRIOS -->
+    <section class="page" id="page-relatorios">
+      <h1>📈 Relatórios</h1>
+
+      <div class="card">
+        <h2>Filtros do Relatório</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="relCnpj">Empresa (CNPJ)</label>
+            <select id="relCnpj">
+              <option value="">Todas as empresas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="relTipoManut">Tipo de Manutenção</label>
+            <select id="relTipoManut">
+              <option value="">Todos os tipos</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="relDataInicio">Data Início</label>
+            <input type="date" id="relDataInicio">
+          </div>
+          <div class="form-group">
+            <label for="relDataFim">Data Fim</label>
+            <input type="date" id="relDataFim">
+          </div>
+          <div class="form-group">
+            <label for="relStatusFiltro">Status</label>
+            <select id="relStatusFiltro">
+              <option value="">Todos</option>
+              <option value="ok">✅ Em dia</option>
+              <option value="warn">🟡 A vencer</option>
+              <option value="danger">🔴 Vencido</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnFiltrarRel">Filtrar</button>
+          <button class="btn btn-secondary" id="btnExportCSV">📥 Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Resultado</h2>
+        <div class="table-wrapper">
+          <table id="tableRelatorio">
+            <thead>
+              <tr>
+                <th>Extintor</th>
+                <th>Empresa</th>
+                <th>Manutenção</th>
+                <th>Data</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="empty-msg" id="emptyRelatorio">Use os filtros acima e clique em "Filtrar".</p>
+      </div>
+    </section>
+
+    <!-- DETALHES DO EXTINTOR (via QR Code) -->
+    <section class="page" id="page-detalhe">
+      <button class="btn btn-secondary btn-back" id="btnVoltar">← Voltar ao Dashboard</button>
+      <div id="detalheContent"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Cadastro/Edição de Extintor -->
+  <div class="modal-overlay" id="modalExtintor">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalExtintorTitle">Novo Extintor</h2>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <form id="formExtintor">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="extCodigo">Código do Extintor *</label>
+            <input type="text" id="extCodigo" required placeholder="Ex: EXT-001">
+          </div>
+          <div class="form-group">
+            <label for="extCnpj">CNPJ da Empresa *</label>
+            <input type="text" id="extCnpj" required placeholder="00.000.000/0000-00" maxlength="18">
+          </div>
+          <div class="form-group">
+            <label for="extTipo">Tipo *</label>
+            <select id="extTipo" required>
+              <option value="">Selecione...</option>
+              <option value="AP">Água Pressurizada (AP)</option>
+              <option value="CO2">CO₂</option>
+              <option value="PQ">Pó Químico (PQ)</option>
+              <option value="AG">Água</option>
+              <option value="FM">Formador de Filme</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="extCapacidade">Capacidade *</label>
+            <input type="text" id="extCapacidade" required placeholder="Ex: 4kg, 6kg, 8L">
+          </div>
+          <div class="form-group">
+            <label for="extLocal">Localização *</label>
+            <input type="text" id="extLocal" required placeholder="Ex: Bloco A, 2º andar">
+          </div>
+          <div class="form-group">
+            <label for="extFabricacao">Data de Fabricação</label>
+            <input type="date" id="extFabricacao">
+          </div>
+          <div class="form-group">
+            <label for="extEmpresa">Nome da Empresa</label>
+            <input type="text" id="extEmpresa" placeholder="Opcional">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Tipo de Manutenção -->
+  <div class="modal-overlay" id="modalTipo">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTipoTitle">Novo Tipo de Manutenção</h2>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <form id="formTipo">
+        <div class="form-group">
+          <label for="tipoNome">Nome da Manutenção *</label>
+          <input type="text" id="tipoNome" required placeholder="Ex: Troca de mangueira">
+        </div>
+        <div class="form-group">
+          <label for="tipoValidade">Validade Padrão (meses) *</label>
+          <input type="number" id="tipoValidade" required min="1" placeholder="Ex: 12">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: QR Code -->
+  <div class="modal-overlay" id="modalQR">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>QR Code do Extintor</h2>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="qr-container" id="qrContainer"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close>Fechar</button>
+        <button type="button" class="btn btn-primary" id="btnPrintQR">🖨️ Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmação de Exclusão -->
+  <div class="modal-overlay" id="modalConfirm">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Confirmar Exclusão</h2>
+        <button class="modal-close" data-close>&times;</button>
+      </div>
+      <p id="confirmMsg">Tem certeza que deseja excluir?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close>Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
